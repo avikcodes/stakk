@@ -419,7 +419,7 @@ export function ArticleEditor({
   return (
     <div className="flex h-screen flex-col bg-[#fbfbfa] text-[#14181f]">
       {/* 1. EDITOR TOP BAR */}
-      <header className="border-b border-stone-200/80 bg-white/95 px-6 py-3 backdrop-blur-sm sticky top-0 z-20">
+      <header className="border-b border-stone-200/80 bg-white px-4 sm:px-6 py-3 sticky top-0 z-20">
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Back button & Project Info */}
           <div className="flex items-center gap-3">
@@ -460,7 +460,7 @@ export function ArticleEditor({
               )}
               {saveStatus === "unsaved" && (
                 <span className="inline-flex items-center gap-1.5 text-amber-700">
-                  <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                  <span className="h-2 w-2 rounded-full bg-amber-500" />
                   <span>Unsaved changes</span>
                 </span>
               )}
@@ -662,7 +662,7 @@ export function ArticleEditor({
 
             {/* TipTap Formatting Toolbar */}
             {editor && (
-              <div className="mb-6 flex flex-wrap items-center gap-1 rounded-xl border border-stone-200/80 bg-white/90 p-1.5 shadow-2xs sticky top-2 z-10 backdrop-blur-sm">
+              <div className="mb-6 flex flex-wrap items-center gap-1 rounded-xl border border-stone-200/80 bg-white p-1.5 shadow-2xs sticky top-2 z-10">
                 <button
                   type="button"
                   onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}

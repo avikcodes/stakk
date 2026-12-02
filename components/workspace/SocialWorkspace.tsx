@@ -478,7 +478,7 @@ export function SocialWorkspace({
   return (
     <div className="flex flex-col h-full overflow-hidden bg-[#fbfbfa]">
       {/* 1. TOP HEADER & NAVIGATION */}
-      <header className="h-16 shrink-0 border-b border-stone-200/80 bg-white/95 px-6 flex items-center justify-between backdrop-blur-xs">
+      <header className="h-16 shrink-0 border-b border-stone-200/80 bg-white px-4 sm:px-6 flex items-center justify-between gap-2">
         <div className="flex items-center gap-4">
           {/* Project Selection Dropdown */}
           <div className="relative">
@@ -1014,7 +1014,7 @@ export function SocialWorkspace({
 
                       <div className="pt-3 border-t border-stone-100 flex items-center justify-between">
                         <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-700">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                           <span>Open for Collab</span>
                         </span>
 
@@ -1561,7 +1561,7 @@ export function SocialWorkspace({
 
       {/* 3. PROPOSE COLLABORATION MODAL */}
       {showCollabModal && selectedCommunityMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4">
           <div className="w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
               <div>
@@ -1658,7 +1658,7 @@ export function SocialWorkspace({
 
       {/* 4. REFINE COMMENT WITH AI MODAL */}
       {showRefineModalFor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4">
           <div className="w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
               <div>
@@ -1725,7 +1725,7 @@ export function SocialWorkspace({
 
       {/* 5. CONFIRMATION MODAL: DELETE REDDIT DISCUSSION */}
       {confirmDeleteRedditId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4">
           <div className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <AlertCircle className="h-6 w-6 shrink-0" />
@@ -1758,7 +1758,7 @@ export function SocialWorkspace({
 
       {/* 6. CONFIRMATION MODAL: MARK AS POSTED */}
       {confirmMarkPostedId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4">
           <div className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center gap-3 text-emerald-600">
               <CheckCircle2 className="h-6 w-6 shrink-0" />
@@ -1791,7 +1791,7 @@ export function SocialWorkspace({
 
       {/* 7. CONFIRMATION MODAL: DELETE BACKLINK OPPORTUNITY */}
       {confirmDeleteOppId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4">
           <div className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <AlertCircle className="h-6 w-6 shrink-0" />

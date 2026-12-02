@@ -5,19 +5,18 @@ import {
   crawlAndSaveBrandContext,
 } from "@/lib/db/brand-context-service";
 import { getProjectBrandVoice } from "@/lib/db/brand-voice-service";
-import { getProject } from "@/lib/db/content-service";
+import { requireProjectAccess } from "@/lib/auth/authorize";
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const projectId = searchParams.get("projectId");
 
-    if (!projectId) {
-      return NextResponse.json({ error: "projectId is required" }, { status: 400 });
-    }
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
 
-    const context = await getProjectBrandContext(projectId);
-    const brandVoice = await getProjectBrandVoice(projectId);
+    const context = await getProjectBrandContext(access.project.id);
+    const brandVoice = await getProjectBrandVoice(access.project.id);
     return NextResponse.json({ context, brandVoice });
   } catch (err: any) {
     console.error("GET /api/projects/context error:", err);
@@ -43,14 +42,9 @@ export async function POST(req: NextRequest) {
       updates,
     } = body;
 
-    if (!projectId) {
-      return NextResponse.json({ error: "projectId is required" }, { status: 400 });
-    }
-
-    const project = await getProject(projectId);
-    if (!project) {
-      return NextResponse.json({ error: "Project not found" }, { status: 404 });
-    }
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
+    const project = access.project;
 
     if (reCrawl) {
       const targetUrl = websiteUrl || project.domain || "https://example.com";
@@ -60,6 +54,7 @@ export async function POST(req: NextRequest) {
         projectId,
         websiteUrl: targetUrl,
         companyName: name,
+        forceRefresh: true,
         companyDescription: companyDescription || project.description || undefined,
         industry: industry || project.industry || undefined,
         targetAudience: targetAudience || project.targetAudience || undefined,

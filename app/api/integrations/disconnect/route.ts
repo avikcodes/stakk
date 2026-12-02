@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { disconnectIntegration } from "@/lib/db/integrations-service";
 import { SupportedIntegrationType, SUPPORTED_INTEGRATIONS } from "@/lib/db/schema";
+import { requireProjectAccess } from "@/lib/auth/authorize";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { projectId, integrationType } = body;
 
-    if (!projectId) {
-      return NextResponse.json({ error: "projectId is required" }, { status: 400 });
-    }
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
 
     if (!integrationType || !SUPPORTED_INTEGRATIONS.includes(integrationType as SupportedIntegrationType)) {
       return NextResponse.json(

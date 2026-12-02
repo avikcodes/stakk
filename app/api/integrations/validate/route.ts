@@ -2,11 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { validateIntegrationConnection } from "@/lib/publishing/connectors";
 import { getIntegrationWithCredentials } from "@/lib/db/integrations-service";
 import { SupportedIntegrationType, SUPPORTED_INTEGRATIONS } from "@/lib/db/schema";
+import { requireApiAuth, requireProjectAccess } from "@/lib/auth/authorize";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { projectId, integrationType, configuration, credentials } = body;
+
+    if (projectId) {
+      const access = await requireProjectAccess(projectId);
+      if (access.response) return access.response;
+    } else {
+      const auth = await requireApiAuth();
+      if (auth.response) return auth.response;
+    }
 
     if (!integrationType || !SUPPORTED_INTEGRATIONS.includes(integrationType as SupportedIntegrationType)) {
       return NextResponse.json(

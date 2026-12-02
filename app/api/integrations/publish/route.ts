@@ -3,6 +3,7 @@ import { getArticle, updateArticle } from "@/lib/db/content-service";
 import { getIntegrationWithCredentials, recordPublication } from "@/lib/db/integrations-service";
 import { publishArticleToIntegration } from "@/lib/publishing/connectors";
 import { SupportedIntegrationType, SUPPORTED_INTEGRATIONS } from "@/lib/db/schema";
+import { requireProjectAccess } from "@/lib/auth/authorize";
 
 export async function POST(req: NextRequest) {
   let parsedProjectId: string = "";
@@ -24,6 +25,9 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
 
     if (!SUPPORTED_INTEGRATIONS.includes(integrationType as SupportedIntegrationType)) {
       return NextResponse.json(

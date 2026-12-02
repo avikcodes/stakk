@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { SupportedIntegrationType, Article } from "@/lib/db/schema";
+import { assertSafeExternalUrl } from "@/lib/security/url-validator";
 
 export interface ValidationResult {
   valid: boolean;
@@ -71,12 +72,18 @@ export async function validateIntegrationConnection(
     switch (type) {
       // 1. STRAPI
       case "strapi": {
-        const serverUrl = (config.serverUrl || "").replace(/\/+$/, "");
+        const rawServerUrl = (config.serverUrl || "").trim();
         const contentType = config.contentType || "articles";
         const token = credentials.apiToken || "";
 
-        if (!serverUrl || !token) {
+        if (!rawServerUrl || !token) {
           return { valid: false, message: "Server URL and API Token are required for Strapi." };
+        }
+        let serverUrl: string;
+        try {
+          serverUrl = assertSafeExternalUrl(rawServerUrl, "Strapi Server URL");
+        } catch (urlErr: unknown) {
+          return { valid: false, message: urlErr instanceof Error ? urlErr.message : "Invalid Strapi Server URL." };
         }
 
         try {
@@ -205,12 +212,18 @@ export async function validateIntegrationConnection(
 
       // 3. WORDPRESS
       case "wordpress": {
-        const siteUrl = (config.siteUrl || "").replace(/\/+$/, "");
+        const rawSiteUrl = (config.siteUrl || "").trim();
         const username = (config.username || "").trim();
         const appPassword = (credentials.applicationPassword || "").trim();
 
-        if (!siteUrl || !username || !appPassword) {
+        if (!rawSiteUrl || !username || !appPassword) {
           return { valid: false, message: "Site URL, Username, and Application Password are required." };
+        }
+        let siteUrl: string;
+        try {
+          siteUrl = assertSafeExternalUrl(rawSiteUrl, "WordPress Site URL");
+        } catch (urlErr: unknown) {
+          return { valid: false, message: urlErr instanceof Error ? urlErr.message : "Invalid WordPress Site URL." };
         }
 
         const basicAuth = Buffer.from(`${username}:${appPassword}`).toString("base64");
@@ -452,11 +465,17 @@ export async function validateIntegrationConnection(
 
       // 7. GHOST
       case "ghost": {
-        const adminUrl = (config.adminApiUrl || "").replace(/\/+$/, "");
+        const rawAdminUrl = (config.adminApiUrl || "").trim();
         const apiKey = (credentials.adminApiKey || "").trim();
 
-        if (!adminUrl || !apiKey) {
+        if (!rawAdminUrl || !apiKey) {
           return { valid: false, message: "Ghost Admin API URL and Admin API Key are required." };
+        }
+        let adminUrl: string;
+        try {
+          adminUrl = assertSafeExternalUrl(rawAdminUrl, "Ghost Admin API URL");
+        } catch (urlErr: unknown) {
+          return { valid: false, message: urlErr instanceof Error ? urlErr.message : "Invalid Ghost Admin API URL." };
         }
 
         let jwt: string;
@@ -518,12 +537,18 @@ export async function validateIntegrationConnection(
 
       // 8. CONTAO
       case "contao": {
-        const siteUrl = (config.siteUrl || "").replace(/\/+$/, "");
+        const rawSiteUrl = (config.siteUrl || "").trim();
         const archiveId = config.archiveId || "1";
         const token = (credentials.apiToken || "").trim();
 
-        if (!siteUrl || !token) {
+        if (!rawSiteUrl || !token) {
           return { valid: false, message: "Contao Base URL and API Token are required." };
+        }
+        let siteUrl: string;
+        try {
+          siteUrl = assertSafeExternalUrl(rawSiteUrl, "Contao Base URL");
+        } catch (urlErr: unknown) {
+          return { valid: false, message: urlErr instanceof Error ? urlErr.message : "Invalid Contao Base URL." };
         }
 
         try {
@@ -598,7 +623,7 @@ export async function publishArticleToIntegration(
   switch (type) {
     // 1. STRAPI
     case "strapi": {
-      const serverUrl = (config.serverUrl || "").replace(/\/+$/, "");
+      const serverUrl = assertSafeExternalUrl(config.serverUrl || "", "Strapi Server URL");
       const contentType = config.contentType || "articles";
       const token = credentials.apiToken || "";
 
@@ -714,7 +739,7 @@ export async function publishArticleToIntegration(
 
     // 3. WORDPRESS
     case "wordpress": {
-      const siteUrl = (config.siteUrl || "").replace(/\/+$/, "");
+      const siteUrl = assertSafeExternalUrl(config.siteUrl || "", "WordPress Site URL");
       const username = (config.username || "").trim();
       const appPassword = (credentials.applicationPassword || "").trim();
 
@@ -874,7 +899,7 @@ export async function publishArticleToIntegration(
 
     // 7. GHOST
     case "ghost": {
-      const adminUrl = (config.adminApiUrl || "").replace(/\/+$/, "");
+      const adminUrl = assertSafeExternalUrl(config.adminApiUrl || "", "Ghost Admin API URL");
       const apiKey = (credentials.adminApiKey || "").trim();
 
       const jwt = createGhostJwt(apiKey);
@@ -914,7 +939,7 @@ export async function publishArticleToIntegration(
 
     // 8. CONTAO
     case "contao": {
-      const siteUrl = (config.siteUrl || "").replace(/\/+$/, "");
+      const siteUrl = assertSafeExternalUrl(config.siteUrl || "", "Contao Base URL");
       const archiveId = config.archiveId || "1";
       const token = (credentials.apiToken || "").trim();
 

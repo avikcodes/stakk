@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runTrackingEvaluation } from "@/lib/db/analytics-service";
+import { requireApiAuth } from "@/lib/auth/authorize";
 
 export async function POST(req: NextRequest) {
   try {
+    const auth = await requireApiAuth();
+    if (auth.response) return auth.response;
+
     const body = await req.json();
     const { promptId } = body;
 

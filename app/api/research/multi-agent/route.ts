@@ -9,16 +9,16 @@ import {
   getMultiAgentResearchList,
   saveMultiAgentResearch,
 } from "@/lib/db/research-service";
+import { requireProjectAccess } from "@/lib/auth/authorize";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const projectId = searchParams.get("projectId");
 
-  if (!projectId) {
-    return NextResponse.json({ error: "projectId parameter is required" }, { status: 400 });
-  }
+  const access = await requireProjectAccess(projectId);
+  if (access.response) return access.response;
 
-  const list = await getMultiAgentResearchList(projectId);
+  const list = await getMultiAgentResearchList(access.project.id);
   return NextResponse.json({ researchList: list });
 }
 
@@ -42,7 +42,9 @@ export async function POST(req: Request) {
       );
     }
 
-    const project = await getProject(projectId);
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
+    const project = access.project;
     if (!project) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }

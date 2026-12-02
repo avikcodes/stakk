@@ -213,11 +213,25 @@ export function BrandVoiceModal({
     setTimeout(() => setCopiedMd(false), 2000);
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-4xl rounded-2xl border border-stone-200 bg-white shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Brand Voice and TONE.md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4"
+    >
+      <div className="w-full max-w-4xl rounded-2xl border border-stone-200 bg-white shadow-lg flex flex-col max-h-[92vh] overflow-hidden">
         {/* Header */}
         <div className="p-5 border-b border-stone-100 flex items-center justify-between bg-stone-50/50">
           <div className="flex items-center gap-3">

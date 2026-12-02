@@ -39,7 +39,7 @@ export function MobileNav() {
             ))}
             <div className="mt-2 border-t border-stone-200/80 pt-3">
               <Link
-                href="/pricing"
+                href="/auth/sign-up"
                 onClick={() => setOpen(false)}
                 className="inline-flex w-full items-center justify-center rounded-lg bg-[#14181f] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#232933]"
               >

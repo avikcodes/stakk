@@ -3,14 +3,18 @@ import {
   getRedditComments,
   searchAndSaveRedditDiscussions,
 } from "@/lib/db/reddit-service";
+import { requireProjectAccess } from "@/lib/auth/authorize";
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const projectId = searchParams.get("projectId") || "proj-1";
+    const projectId = searchParams.get("projectId");
     const status = searchParams.get("status") || undefined;
 
-    const comments = await getRedditComments(projectId, status);
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
+
+    const comments = await getRedditComments(access.project.id, status);
     return NextResponse.json({ comments });
   } catch (err: any) {
     console.error("GET /api/social/reddit/comments error:", err);
@@ -26,7 +30,10 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { projectId, topic } = body;
 
-    if (!projectId || !topic || !topic.trim()) {
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
+
+    if (!topic || !topic.trim()) {
       return NextResponse.json(
         { error: "projectId and topic are required" },
         { status: 400 }

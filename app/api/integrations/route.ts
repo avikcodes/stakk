@@ -6,13 +6,17 @@ import {
 } from "@/lib/db/integrations-service";
 import { validateIntegrationConnection } from "@/lib/publishing/connectors";
 import { SupportedIntegrationType, SUPPORTED_INTEGRATIONS } from "@/lib/db/schema";
+import { requireProjectAccess } from "@/lib/auth/authorize";
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const projectId = searchParams.get("projectId") || "proj-1";
+    const projectId = searchParams.get("projectId");
 
-    const integrations = await getProjectIntegrations(projectId);
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
+
+    const integrations = await getProjectIntegrations(access.project.id);
     return NextResponse.json({ integrations });
   } catch (err: any) {
     console.error("GET /api/integrations error:", err);
@@ -28,9 +32,8 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { projectId, integrationType, configuration, credentials, skipValidation } = body;
 
-    if (!projectId) {
-      return NextResponse.json({ error: "projectId is required" }, { status: 400 });
-    }
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
 
     if (!integrationType || !SUPPORTED_INTEGRATIONS.includes(integrationType as SupportedIntegrationType)) {
       return NextResponse.json(

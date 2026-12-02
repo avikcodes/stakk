@@ -178,7 +178,7 @@ export async function getBacklinkOpportunities(projectId: string): Promise<Backl
   }
 
   return DEV_OPPORTUNITIES.filter(
-    (o) => o.projectId === projectId || projectId === "proj-1"
+    (o) => o.projectId === projectId
   ).sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
 }
 
@@ -347,7 +347,7 @@ export async function getCollaborations(projectId: string): Promise<Array<Backli
   }
 
   return DEV_COLLABORATIONS.filter(
-    (c) => c.projectId === projectId || projectId === "proj-1"
+    (c) => c.projectId === projectId
   ).map((c) => ({
     ...c,
     communityMember: members.find((m) => m.id === c.communityMemberId),

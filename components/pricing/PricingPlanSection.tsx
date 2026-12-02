@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { Section } from "@/components/ui/Section";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { SITE_CONFIG } from "@/lib/site";
+import { PolarSubscribeButton } from "@/components/billing/PolarSubscribeButton";
 
 const PRICING_CATEGORIES = [
   {
@@ -47,7 +48,7 @@ const PRICING_CATEGORIES = [
     category: "PUBLISHING",
     subtitle: "Handoff & integrations",
     items: [
-      { label: "CMS integrations", note: "Planned CMS & GitHub connectors" },
+      { label: "CMS integrations", note: "8 supported CMS & GitHub connectors" },
       { label: "Export", note: "Clean Markdown & HTML output" },
       { label: "Publishing", note: "Review-to-publish workflow" },
     ],
@@ -167,13 +168,7 @@ export function PricingPlanSection() {
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link
-                href="/contact"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#14181f] px-6 py-3 text-sm font-medium text-white transition-all duration-150 hover:bg-[#232933] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14181f] focus-visible:ring-offset-2"
-              >
-                <span>Start with Stak</span>
-                <span aria-hidden="true">→</span>
-              </Link>
+              <PolarSubscribeButton label="Subscribe for $199/month" />
               <Link
                 href="/compare/stak-vs-gehirn"
                 className="inline-flex items-center justify-center rounded-lg border border-stone-300 bg-white px-5 py-3 text-sm font-medium text-[#14181f] transition-colors hover:bg-stone-50"

@@ -5,8 +5,8 @@ export const SITE_CONFIG = {
   title: "Stak — Sounds like you. Not like AI. ($129/mo)",
   description:
     "Stak is a $129/month alternative to Gehirn.md. Multi-agent research, brand voice context, article generation, and LLM tracking in one flat plan.",
-  priceMonthly: "$129",
-  priceValue: "129",
+  priceMonthly: "$199",
+  priceValue: "199",
   priceCurrency: "USD",
   priceUnit: "/month",
   competitorName: "Gehirn.md",

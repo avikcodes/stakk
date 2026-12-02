@@ -140,7 +140,7 @@ export async function getRedditComments(
   }
 
   return DEV_REDDIT_COMMENTS.filter((c) => {
-    const matchProj = c.projectId === projectId || projectId === "proj-1";
+    const matchProj = c.projectId === projectId;
     if (!matchProj) return false;
     if (status && status !== "all" && c.status !== status) return false;
     return true;

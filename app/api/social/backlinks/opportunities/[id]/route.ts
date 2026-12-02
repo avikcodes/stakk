@@ -3,12 +3,16 @@ import {
   updateOpportunityStatus,
   deleteOpportunity,
 } from "@/lib/db/backlinks-service";
+import { requireApiAuth } from "@/lib/auth/authorize";
 
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireApiAuth();
+    if (auth.response) return auth.response;
+
     const { id } = await context.params;
     const body = await req.json();
     const { status } = body;
@@ -33,6 +37,9 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireApiAuth();
+    if (auth.response) return auth.response;
+
     const { id } = await context.params;
     if (!id) {
       return NextResponse.json({ error: "id required" }, { status: 400 });

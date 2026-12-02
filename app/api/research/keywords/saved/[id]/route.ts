@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { removeSavedKeyword } from "@/lib/db/research-service";
+import { requireProjectAccess } from "@/lib/auth/authorize";
 
 export async function DELETE(
   req: Request,
@@ -10,14 +11,10 @@ export async function DELETE(
     const { searchParams } = new URL(req.url);
     const projectId = searchParams.get("projectId");
 
-    if (!projectId) {
-      return NextResponse.json(
-        { error: "projectId parameter is required" },
-        { status: 400 }
-      );
-    }
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
 
-    const success = await removeSavedKeyword(projectId, id);
+    const success = await removeSavedKeyword(access.project.id, id);
     return NextResponse.json({ success });
   } catch (error: any) {
     console.error("Delete saved keyword error:", error);

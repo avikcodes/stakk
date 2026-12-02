@@ -61,7 +61,13 @@ export function SiteHeader() {
         {/* Right CTA */}
         <div className="flex items-center gap-2.5">
           <Link
-            href="/app"
+            href="/auth/sign-in"
+            className="hidden sm:inline-flex h-9 items-center justify-center rounded-lg px-3 text-[13px] font-medium text-stone-600 transition-colors hover:text-[#14181f]"
+          >
+            Sign in
+          </Link>
+          <Link
+            href="/auth/sign-up"
             className="hidden sm:inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#14181f] px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-stone-800"
           >
             <span>Start with Stak</span>
@@ -119,7 +125,14 @@ export function SiteHeader() {
             About
           </Link>
           <Link
-            href="/app"
+            href="/auth/sign-in"
+            onClick={() => setMobileOpen(false)}
+            className="text-stone-700 hover:text-black py-1"
+          >
+            Sign in
+          </Link>
+          <Link
+            href="/auth/sign-up"
             onClick={() => setMobileOpen(false)}
             className="mt-2 inline-flex items-center justify-center rounded-lg bg-[#14181f] px-4 py-2.5 text-sm font-medium text-white"
           >

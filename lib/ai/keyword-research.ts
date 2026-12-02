@@ -64,8 +64,8 @@ export async function runKeywordResearch({
 }: RunKeywordResearchParams): Promise<KeywordResearchOutput> {
   const cleanQuery = query.trim();
 
-  // 1. Live Web Research with Firecrawl
-  const liveWeb = await searchLiveWeb(cleanQuery, { limit: 6 });
+  // 1. Live Web Research with Firecrawl (search + scraped markdown content)
+  const liveWeb = await searchLiveWeb(cleanQuery, { limit: 6, scrapeContent: true });
 
   // 2. Prepare Context
   const existingTitles = existingArticles.map((a) => a.title).slice(0, 10).join("; ") || "None yet";
@@ -75,9 +75,17 @@ export async function runKeywordResearch({
     .slice(0, 10)
     .join(", ") || "None yet";
 
-  const webSnippetsText = liveWeb.data
-    .map((d, i) => `[Source ${i + 1}]: ${d.title} (${d.url})\n${d.description}`)
-    .join("\n\n");
+  const webSnippetsText =
+    liveWeb.data.length > 0
+      ? liveWeb.data
+          .map(
+            (d, i) =>
+              `[Source ${i + 1}]: ${d.title} (${d.url})\nSummary: ${d.description}${
+                d.markdown ? `\nExcerpt:\n${d.markdown.slice(0, 1200)}` : ""
+              }`
+          )
+          .join("\n\n")
+      : "No live web sources were returned for this query.";
 
   const systemPrompt = `You are the Stak Editorial Keyword Research Intelligence Engine.
 You specialize in uncovering high-intent keyword opportunities, topic clusters, search trends, and content gaps for B2B tech and high-growth companies.

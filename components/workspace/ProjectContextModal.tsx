@@ -133,6 +133,15 @@ export function ProjectContextModal({
     setTimeout(() => setCopiedMd(false), 2000);
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const siteStructure = context?.siteStructure || [];
@@ -143,8 +152,13 @@ export function ProjectContextModal({
       : siteStructure.filter((s) => s.section === selectedSection);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-4xl rounded-2xl border border-stone-200 bg-white shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Website and Brand Context"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4"
+    >
+      <div className="w-full max-w-4xl rounded-2xl border border-stone-200 bg-white shadow-lg flex flex-col max-h-[92vh] overflow-hidden">
         {/* Header */}
         <div className="p-5 border-b border-stone-100 flex items-center justify-between bg-stone-50/50">
           <div className="flex items-center gap-3">
@@ -152,14 +166,10 @@ export function ProjectContextModal({
               <Globe className="h-5 w-5 text-stone-700" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-serif text-lg font-medium text-stone-900">
-                  {project.name} • Website & Brand Context
+                  {project.name} · Website & Brand Context
                 </h3>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-mono text-emerald-800 border border-emerald-200">
-                  <Sparkles className="h-2.5 w-2.5" />
-                  <span>Firecrawl v2 Engine</span>
-                </span>
                 {context && (
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-mono border ${

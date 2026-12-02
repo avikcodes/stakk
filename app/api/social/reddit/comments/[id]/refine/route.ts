@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { refineComment } from "@/lib/db/reddit-service";
+import { requireApiAuth } from "@/lib/auth/authorize";
 
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requireApiAuth();
+    if (auth.response) return auth.response;
+
     const { id } = await context.params;
     const body = await req.json().catch(() => ({}));
     const { instructions } = body;

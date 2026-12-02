@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getArticlePublications, getProjectPublications } from "@/lib/db/integrations-service";
+import { getArticle } from "@/lib/db/content-service";
+import { requireProjectAccess } from "@/lib/auth/authorize";
 
 export async function GET(req: NextRequest) {
   try {
@@ -8,12 +10,22 @@ export async function GET(req: NextRequest) {
     const projectId = searchParams.get("projectId");
 
     if (articleId) {
+      const article = await getArticle(articleId);
+      if (!article) {
+        return NextResponse.json({ error: "Article not found" }, { status: 404 });
+      }
+      const access = await requireProjectAccess(article.projectId);
+      if (access.response) return access.response;
+
       const history = await getArticlePublications(articleId);
       return NextResponse.json({ history });
     }
 
     if (projectId) {
-      const history = await getProjectPublications(projectId);
+      const access = await requireProjectAccess(projectId);
+      if (access.response) return access.response;
+
+      const history = await getProjectPublications(access.project.id);
       return NextResponse.json({ history });
     }
 

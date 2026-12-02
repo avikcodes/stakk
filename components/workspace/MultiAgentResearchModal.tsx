@@ -135,12 +135,17 @@ export function MultiAgentResearchModal({
     currentStageIndex >= 0 ? MULTI_AGENT_STAGES[currentStageIndex] : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-4 backdrop-blur-xs">
-      <div className="flex h-[90vh] w-full max-w-5xl flex-col rounded-2xl border border-stone-200 bg-[#fbfbfa] shadow-2xl overflow-hidden">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Multi-Agent Research"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4"
+    >
+      <div className="flex h-[90vh] w-full max-w-5xl flex-col rounded-2xl border border-stone-200 bg-[#fbfbfa] shadow-lg overflow-hidden">
         {/* MODAL HEADER */}
         <header className="flex h-16 shrink-0 items-center justify-between border-b border-stone-200 bg-white px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-stone-900 to-stone-800 text-white shadow-2xs">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#14181f] text-white">
               <Sparkles className="h-4 w-4 text-stone-200" />
             </div>
             <div>

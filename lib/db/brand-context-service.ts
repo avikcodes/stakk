@@ -219,9 +219,12 @@ export async function getProjectBrandContext(
   return DEV_BRAND_CONTEXTS.get(projectId) || null;
 }
 
+const CRAWL_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // Reuse stored crawl results for 24h unless forceRefresh is true
+
 /**
  * Crawls the provided website using Firecrawl, extracts the 7 context dimensions,
- * and persists the processed context into Neon.
+ * and persists the processed context into Neon. Reuses recent crawl data for the
+ * same website unless `forceRefresh: true` is passed.
  */
 export async function crawlAndSaveBrandContext(params: {
   projectId: string;
@@ -231,7 +234,20 @@ export async function crawlAndSaveBrandContext(params: {
   industry?: string;
   targetAudience?: string;
   productsServices?: string;
+  forceRefresh?: boolean;
 }): Promise<ProjectBrandContextData> {
+  if (!params.forceRefresh) {
+    const existing = await getProjectBrandContext(params.projectId);
+    if (existing && existing.crawlStatus === "completed") {
+      const existingHost = existing.websiteUrl.replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase();
+      const targetHost = params.websiteUrl.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase();
+      const ageMs = Date.now() - new Date(existing.crawledAt).getTime();
+      if (existingHost === targetHost && ageMs >= 0 && ageMs < CRAWL_CACHE_TTL_MS) {
+        return existing;
+      }
+    }
+  }
+
   const extracted = await crawlAndExtractBrandContext({
     websiteUrl: params.websiteUrl,
     companyName: params.companyName,

@@ -4,13 +4,17 @@ import {
   createCollaboration,
   updateCollaborationStatus,
 } from "@/lib/db/backlinks-service";
+import { requireProjectAccess } from "@/lib/auth/authorize";
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const projectId = searchParams.get("projectId") || "proj-1";
+    const projectId = searchParams.get("projectId");
 
-    const collaborations = await getCollaborations(projectId);
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
+
+    const collaborations = await getCollaborations(access.project.id);
     return NextResponse.json({ collaborations });
   } catch (err: any) {
     console.error("GET /api/social/backlinks/collaborations error:", err);
@@ -26,7 +30,10 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { projectId, communityMemberId, proposedUrl, collaborationType, pitchMessage, articleId } = body;
 
-    if (!projectId || !communityMemberId || !proposedUrl || !pitchMessage) {
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
+
+    if (!communityMemberId || !proposedUrl || !pitchMessage) {
       return NextResponse.json(
         { error: "projectId, communityMemberId, proposedUrl, and pitchMessage are required" },
         { status: 400 }

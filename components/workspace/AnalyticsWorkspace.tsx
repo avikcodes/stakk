@@ -354,7 +354,7 @@ export function AnalyticsWorkspace({
   return (
     <div className="flex flex-col h-full overflow-hidden bg-[#fbfbfa]">
       {/* 1. TOP BAR WITH EXACT TWO APPROVED NAVIGATION ITEMS */}
-      <header className="h-16 shrink-0 border-b border-stone-200/80 bg-white/95 px-6 flex items-center justify-between backdrop-blur-xs">
+      <header className="h-16 shrink-0 border-b border-stone-200/80 bg-white px-4 sm:px-6 flex items-center justify-between gap-2">
         <div className="flex items-center gap-4">
           {/* Project Dropdown */}
           <div className="relative">
@@ -444,7 +444,7 @@ export function AnalyticsWorkspace({
               setShowNewPromptModal(true);
               setModalError(null);
             }}
-            className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-stone-900 via-stone-800 to-stone-900 px-3.5 py-2 text-xs font-medium text-white hover:opacity-90 transition-opacity shadow-xs"
+            className="flex items-center gap-1.5 rounded-xl bg-[#14181f] px-3.5 py-2 text-xs font-medium text-white hover:bg-stone-800 transition-colors"
           >
             <Plus className="h-3.5 w-3.5 text-stone-300" />
             <span>Track Prompt</span>
@@ -1343,7 +1343,12 @@ export function AnalyticsWorkspace({
 
       {/* 4. NEW TRACKED PROMPT MODAL */}
       {showNewPromptModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Track New Prompt"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4"
+        >
           <div className="w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
               <div>

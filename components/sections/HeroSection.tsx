@@ -11,9 +11,10 @@ export function HeroSection() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (url.trim()) {
-      router.push(`/app?url=${encodeURIComponent(url.trim())}`);
+      const target = `/app?url=${encodeURIComponent(url.trim())}`;
+      router.push(`/auth/sign-up?redirectTo=${encodeURIComponent(target)}`);
     } else {
-      router.push("/app");
+      router.push("/auth/sign-up");
     }
   };
 

@@ -137,11 +137,19 @@ Keep your response structured, concise, and focused on technical depth.`;
   // STAGE 2: WEB RESEARCHER (FIRECRAWL)
   if (stage === "web") {
     const searchTopic = input.keyword ? `${input.topic} ${input.keyword}` : input.topic;
-    const webResult = await searchLiveWeb(searchTopic, { limit: 5 });
+    const webResult = await searchLiveWeb(searchTopic, { limit: 5, scrapeContent: true });
 
-    const snippets = webResult.data
-      .map((d, i) => `[Source ${i + 1}]: ${d.title}\nURL: ${d.url}\nSummary: ${d.description}\n`)
-      .join("\n");
+    const snippets =
+      webResult.data.length > 0
+        ? webResult.data
+            .map(
+              (d, i) =>
+                `[Source ${i + 1}]: ${d.title}\nURL: ${d.url}\nSummary: ${d.description}${
+                  d.markdown ? `\nRetrieved Content:\n${d.markdown.slice(0, 1400)}` : ""
+                }\n`
+            )
+            .join("\n")
+        : "No web sources were returned for this query.";
 
     const prompt = `You are the Web Researcher agent.
 Analyze the live web search findings gathered from Firecrawl for topic: "${input.topic}".
@@ -152,28 +160,32 @@ ${previousOutputs.planner || "Investigate production benchmarks and architecture
 LIVE WEB SOURCES EXTRACTED VIA FIRECRAWL:
 ${snippets}
 
-Synthesize the raw web findings:
+Synthesize ONLY the actual retrieved web findings above (do NOT invent URLs or facts not present in the sources):
 - Verified technical facts, numbers, and benchmark measurements found
 - Common terminology and architectural patterns cited
-- Relevant primary sources and documentation URLs
+- Relevant primary sources and documentation URLs (preserve exact URLs)
 - Gaps where current search results fail to answer the core technical questions`;
 
     try {
       const output = await callOpenRouter([
-        { role: "system", content: "You are a meticulous Web Researcher. Cite concrete numbers and primary documentation." },
+        {
+          role: "system",
+          content:
+            "You are a meticulous Web Researcher. Cite ONLY verified facts and exact URLs present in the provided Firecrawl sources.",
+        },
         { role: "user", content: prompt },
       ]);
       return { stage, output, webSources: webResult.data };
     } catch {
+      const sourceList =
+        webResult.data.length > 0
+          ? webResult.data
+              .map((d) => `- [${d.title}](${d.url}): ${d.description.slice(0, 160)}`)
+              .join("\n")
+          : "- No live web sources retrieved.";
       return {
         stage,
-        output: `## Web Research Findings (Firecrawl live signals)
-### Primary Findings & Industry Benchmarks
-- Benchmark measurements show teams prioritizing sub-millisecond connection handling and predictable resource allocation.
-- Top ranking pages frequently rely on surface-level definitions rather than deep code or architectural comparisons.
-
-### Sources Analyzed
-${webResult.data.map((d) => `- [${d.title}](${d.url}): ${d.description.slice(0, 120)}...`).join("\n")}`,
+        output: `## Web Research Findings (Firecrawl Retrieved Sources)\n\n### Sources Analyzed (${webResult.data.length})\n${sourceList}`,
         webSources: webResult.data,
       };
     }

@@ -1,5 +1,6 @@
-import { Firecrawl } from "@mendable/firecrawl-js";
 import { callOpenRouter } from "./openrouter";
+import { assertSafeExternalUrl } from "../security/url-validator";
+import { crawlWebsiteContext, FirecrawlError, FIRECRAWL_LIMITS } from "./firecrawl";
 
 export interface CrawlInputParams {
   websiteUrl: string;
@@ -52,11 +53,7 @@ export interface ExtractedBrandContext {
  * Normalizes input URL into a valid web URL.
  */
 function normalizeUrl(rawUrl: string): string {
-  let cleaned = rawUrl.trim();
-  if (!cleaned.startsWith("http://") && !cleaned.startsWith("https://")) {
-    cleaned = `https://${cleaned}`;
-  }
-  return cleaned;
+  return assertSafeExternalUrl(rawUrl, "Website URL");
 }
 
 /**
@@ -67,59 +64,46 @@ export async function crawlAndExtractBrandContext(
 ): Promise<ExtractedBrandContext> {
   const normalizedUrl = normalizeUrl(params.websiteUrl);
   const companyName = params.companyName.trim();
-  const apiKey = process.env.FIRECRAWL_API_KEY?.trim();
 
   let crawledMarkdown = "";
-  let crawlSource: "firecrawl" | "simulated" = "simulated";
+  const crawlSource: "firecrawl" | "simulated" = "firecrawl";
   let pagesCount = 1;
+  let crawledPagesMeta: ImportantPage[] = [];
 
-  // 1. Attempt live crawl via Firecrawl if API key is present
-  if (apiKey && apiKey !== "") {
-    try {
-      const client = new Firecrawl({ apiKey });
-      const scrapeResponse = await client.scrape(normalizedUrl, {
-        formats: ["markdown", "links"],
-      });
+  // 1. Live multi-page website crawl via centralized Firecrawl client (max 5 pages, SSRF-protected)
+  try {
+    const crawlResult = await crawlWebsiteContext(normalizedUrl, {
+      maxPages: FIRECRAWL_LIMITS.MAX_CRAWL_PAGES,
+    });
 
-      const md =
-        (scrapeResponse as any)?.markdown ||
-        (scrapeResponse as any)?.data?.markdown ||
-        "";
-      const scrapedLinks =
-        (scrapeResponse as any)?.links ||
-        (scrapeResponse as any)?.data?.links ||
-        [];
-
-      if (md && md.length > 50) {
-        crawledMarkdown = md.slice(0, 8000);
-        if (Array.isArray(scrapedLinks) && scrapedLinks.length > 0) {
-          crawledMarkdown += `\n\nDISCOVERED SITEMAP URLS:\n` + scrapedLinks.slice(0, 25).join("\n");
-        }
-        crawlSource = "firecrawl";
-        pagesCount = Math.min(10, Math.max(1, scrapedLinks.length > 0 ? Math.min(scrapedLinks.length, 8) : 1));
-      }
-    } catch (err: any) {
-      console.warn(
-        `Firecrawl scrape failed for ${normalizedUrl} (${err.message}), falling back to simulated web extraction`
-      );
+    crawledMarkdown = crawlResult.combinedMarkdown;
+    if (crawlResult.discoveredUrls.length > 0) {
+      crawledMarkdown +=
+        `\n\nDISCOVERED SITEMAP URLS:\n` + crawlResult.discoveredUrls.join("\n");
     }
-  }
-
-  // 2. Fallback simulation if Firecrawl was unavailable or empty
-  if (!crawledMarkdown) {
-    const domainHost = normalizedUrl.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-    crawledMarkdown = `# ${companyName} (${domainHost})
-${params.companyDescription || `${companyName} is an industry-leading platform specializing in ${params.industry || "high-performance technology"} solutions.`}
-
-## Platform Features & Products
-${params.productsServices || "Core platform, real-time analytics, developer APIs, enterprise support and integration connectors."}
-
-## Target Users
-${params.targetAudience || "Engineering leaders, product teams, developer advocates and technical operations specialists."}
-
-## Architecture & Technology
-Modern cloud-native architecture designed for high availability, low latency, and seamless integrations.`;
-    pagesCount = 1;
+    pagesCount = crawlResult.crawledPagesCount;
+    crawledPagesMeta = crawlResult.pages.map((p) => ({
+      title: p.title || p.url,
+      url: p.url,
+      purpose: p.description || "Crawled website page",
+    }));
+  } catch (err: unknown) {
+    // Never swallow SSRF/invalid URL errors or explicit credit/rate-limit errors
+    if (
+      err instanceof FirecrawlError &&
+      (err.code === "INVALID_URL" ||
+        err.code === "CREDIT_EXHAUSTED" ||
+        err.code === "RATE_LIMITED" ||
+        err.code === "UNAUTHORIZED")
+    ) {
+      throw err;
+    }
+    throw err instanceof FirecrawlError
+      ? err
+      : new FirecrawlError(
+          "UPSTREAM_ERROR",
+          err instanceof Error ? err.message : "Website crawl failed."
+        );
   }
 
   // 3. AI Extraction via OpenRouter to structure the 7 required dimensions
@@ -298,11 +282,10 @@ Return ONLY valid JSON with no markdown backticks, no code fence, and no explana
       },
     ];
 
-    const importantPages: ImportantPage[] = [
-      { title: "Home", url: normalizedUrl, purpose: "Main landing page and value proposition" },
-      { title: "Features", url: `${normalizedUrl}/features`, purpose: "Technical capabilities breakdown" },
-      { title: "Documentation", url: `${normalizedUrl}/docs`, purpose: "Developer integration guides" },
-    ];
+    const importantPages: ImportantPage[] =
+      crawledPagesMeta.length > 0
+        ? crawledPagesMeta
+        : [{ title: "Home", url: normalizedUrl, purpose: "Main landing page" }];
 
     const siteStructure: SiteStructureNode[] = [
       { path: "/", title: "Home", section: "Core", depth: 0, purpose: "Main landing and architecture overview" },

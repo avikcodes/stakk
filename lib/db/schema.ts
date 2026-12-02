@@ -9,6 +9,7 @@ export const articleStatusEnum = pgEnum("article_status", [
 
 export const projects = pgTable("projects", {
   id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id"), // Canonical Neon Auth user ID (nullable for legacy rows)
   name: text("name").notNull(),
   domain: text("domain"),
   description: text("description"),
@@ -477,6 +478,32 @@ export const projectBrandContextsRelations = relations(projectBrandContexts, ({ 
   }),
 }));
 
+export const userSubscriptions = pgTable("user_subscriptions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id").notNull().unique(), // Canonical Neon Auth user ID (Polar externalCustomerId)
+  email: text("email"),
+  polarCustomerId: text("polar_customer_id"),
+  polarSubscriptionId: text("polar_subscription_id").unique(),
+  polarProductId: text("polar_product_id"),
+  polarOrderId: text("polar_order_id"),
+  status: text("status").default("incomplete").notNull(), // active | trialing | past_due | paused | canceled | revoked | refunded | unpaid | incomplete
+  isPaid: boolean("is_paid").default(false).notNull(),
+  cancelAtPeriodEnd: boolean("cancel_at_period_end").default(false).notNull(),
+  currentPeriodStart: timestamp("current_period_start", { withTimezone: true }),
+  currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
+  canceledAt: timestamp("canceled_at", { withTimezone: true }),
+  endedAt: timestamp("ended_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const polarWebhookEvents = pgTable("polar_webhook_events", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  webhookId: text("webhook_id").notNull().unique(),
+  eventType: text("event_type").notNull(),
+  processedAt: timestamp("processed_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export type Project = typeof projects.$inferSelect;
 export type NewProject = typeof projects.$inferInsert;
 export type ProjectBrandContext = typeof projectBrandContexts.$inferSelect;
@@ -511,6 +538,10 @@ export type PublishingIntegration = typeof publishingIntegrations.$inferSelect;
 export type NewPublishingIntegration = typeof publishingIntegrations.$inferInsert;
 export type ArticlePublication = typeof articlePublications.$inferSelect;
 export type NewArticlePublication = typeof articlePublications.$inferInsert;
+export type UserSubscription = typeof userSubscriptions.$inferSelect;
+export type NewUserSubscription = typeof userSubscriptions.$inferInsert;
+export type PolarWebhookEvent = typeof polarWebhookEvents.$inferSelect;
+export type NewPolarWebhookEvent = typeof polarWebhookEvents.$inferInsert;
 
 
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Check, ArrowRight } from "lucide-react";
+import { Check } from "lucide-react";
+import { PolarSubscribeButton } from "@/components/billing/PolarSubscribeButton";
 
 export function PricingSection() {
   return (
@@ -17,7 +18,7 @@ export function PricingSection() {
           id="landing-pricing-heading"
           className="mt-3 font-serif text-4xl sm:text-5xl font-normal leading-[1.12] tracking-[-0.02em] text-[#14181f]"
         >
-          All the capabilities. One plan. $129/month.
+          All the capabilities. One plan. $199/month.
         </h2>
         <p className="mt-4 max-w-[560px] text-[14px] sm:text-[15px] leading-[1.7] text-stone-600 font-light">
           Instead of separating features across starter, growth, and enterprise tiers, Stak includes everything in one straightforward monthly subscription.
@@ -25,8 +26,8 @@ export function PricingSection() {
 
         {/* Pricing Card matching Gehirn's signature layout */}
         <div className="mt-10 overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-sm">
-          {/* Card header banner with subtle sky atmosphere */}
-          <div className="relative h-28 w-full overflow-hidden border-b border-stone-200/70 bg-gradient-to-r from-sky-100/60 via-blue-50/40 to-stone-100/50 p-6 flex items-end">
+          {/* Card header banner */}
+          <div className="relative h-28 w-full overflow-hidden border-b border-stone-200/70 bg-stone-50/90 p-6 flex items-end">
             <svg
               viewBox="0 0 1000 200"
               fill="none"
@@ -49,7 +50,7 @@ export function PricingSection() {
               </div>
               <div className="text-right">
                 <span className="font-serif text-3xl sm:text-4xl font-normal text-[#14181f]">
-                  $129
+                  $199
                 </span>
                 <span className="text-xs font-mono text-stone-500"> / month</span>
               </div>
@@ -62,13 +63,10 @@ export function PricingSection() {
               Full Gehirn-level capability stack in one plan. No tiers, no add-ons, no locked features.
             </p>
 
-            <Link
-              href="/app"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#14181f] py-3.5 px-6 text-sm font-medium text-white hover:bg-stone-800 active:scale-[0.99] transition-all shadow-xs"
-            >
-              <span>Start with Stak</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <PolarSubscribeButton
+              label="Subscribe for $199/month"
+              className="w-full py-3.5"
+            />
 
             {/* Feature categories in Gehirn's editorial layout */}
             <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-8 border-t border-stone-100 pt-8">
@@ -159,7 +157,7 @@ export function PricingSection() {
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-3.5 w-3.5 text-stone-800 shrink-0" />
-                    <span>Planned CMS connectors</span>
+                    <span>8 publishing integrations</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-3.5 w-3.5 text-stone-800 shrink-0" />

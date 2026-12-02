@@ -274,7 +274,7 @@ export function ResearchWorkspace({
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#fbfbfa]">
       {/* 1. TOP HEADER WITH RESEARCH NAVIGATION & LOCKED KEYWORD COUNTER (X / 100 keywords) */}
-      <header className="h-16 shrink-0 border-b border-stone-200/80 bg-white/95 px-6 sm:px-8 flex items-center justify-between backdrop-blur-sm">
+      <header className="h-16 shrink-0 border-b border-stone-200/80 bg-white px-4 sm:px-8 flex items-center justify-between gap-2">
         <div className="flex items-center gap-4">
           {/* Project Dropdown / Info */}
           {projects && onSelectProject ? (
@@ -1230,8 +1230,13 @@ export function ResearchWorkspace({
 
       {/* 4. DOSSIER VIEWER DRAWER / MODAL */}
       {viewingDossier && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-4 backdrop-blur-xs">
-          <div className="flex h-[88vh] w-full max-w-4xl flex-col rounded-2xl border border-stone-200 bg-white shadow-2xl overflow-hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Research Dossier"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4"
+        >
+          <div className="flex h-[88vh] w-full max-w-4xl flex-col rounded-2xl border border-stone-200 bg-white shadow-lg overflow-hidden">
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-stone-200 px-6">
               <div>
                 <div className="flex items-center gap-2">

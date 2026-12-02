@@ -27,7 +27,7 @@ export function FinalCtaSection() {
 
         <div className="mt-8 flex flex-col sm:flex-row items-center gap-3">
           <Link
-            href="/app"
+            href="/auth/sign-up"
             className="flex items-center justify-center gap-2 rounded-xl bg-[#14181f] px-7 py-3 text-sm font-medium text-white hover:bg-stone-800 active:scale-[0.98] transition-all shadow-xs"
           >
             <span>Start with Stak</span>

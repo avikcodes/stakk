@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
 import { getSavedKeywords, saveKeyword } from "@/lib/db/research-service";
+import { requireProjectAccess } from "@/lib/auth/authorize";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const projectId = searchParams.get("projectId");
 
-  if (!projectId) {
-    return NextResponse.json({ error: "projectId parameter is required" }, { status: 400 });
-  }
+  const access = await requireProjectAccess(projectId);
+  if (access.response) return access.response;
 
-  const keywords = await getSavedKeywords(projectId);
+  const keywords = await getSavedKeywords(access.project.id);
   return NextResponse.json({
     keywords,
     count: keywords.length,
@@ -32,7 +32,10 @@ export async function POST(req: Request) {
       sourceQuery,
     } = body;
 
-    if (!projectId || !keyword || !keyword.trim()) {
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
+
+    if (!keyword || !keyword.trim()) {
       return NextResponse.json(
         { error: "projectId and keyword are required" },
         { status: 400 }

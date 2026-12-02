@@ -157,13 +157,18 @@ export function ArticleGenerationWorkflow({
   const isWorkflowCompleted = completedStages.includes("validate");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 p-4 sm:p-6 backdrop-blur-xs">
-      <div className="flex h-[90vh] w-full max-w-5xl flex-col rounded-2xl border border-stone-200/90 bg-white shadow-2xl overflow-hidden">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Article Generation Workflow"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4 sm:p-6"
+    >
+      <div className="flex h-[90vh] w-full max-w-5xl flex-col rounded-2xl border border-stone-200/90 bg-white shadow-lg overflow-hidden">
         {/* Top Header */}
         <div className="flex items-center justify-between border-b border-stone-200/80 bg-stone-50/70 px-6 py-4">
           <div className="flex items-center gap-3">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-stone-900 text-white">
-              <Sparkles className="h-4 w-4" />
+              <FileText className="h-4 w-4" />
             </span>
             <div>
               <h2 className="font-serif text-lg font-medium text-[#14181f]">

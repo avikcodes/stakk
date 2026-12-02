@@ -13,6 +13,7 @@ export type { BrandVoiceData };
 
 export interface ProjectWithStats {
   id: string;
+  userId: string | null;
   name: string;
   domain: string | null;
   description: string | null;
@@ -50,6 +51,7 @@ export interface ArticleWithContext {
 const DEV_PROJECTS: ProjectWithStats[] = [
   {
     id: "proj-1",
+    userId: null,
     name: "Stak Core",
     domain: "stak.co.in",
     description: "AI search and editorial research platform",
@@ -68,6 +70,7 @@ const DEV_PROJECTS: ProjectWithStats[] = [
   },
   {
     id: "proj-2",
+    userId: null,
     name: "Infrastructure B2B",
     domain: "infra-scale.dev",
     description: "Database connection pooling and serverless systems",
@@ -201,34 +204,47 @@ A dedicated pooler maintains a warm set of persistent connections to the databas
 
 // Content Service API
 
-export async function getProjects(): Promise<ProjectWithStats[]> {
+export async function getProjects(userId?: string): Promise<ProjectWithStats[]> {
   if (db) {
     try {
-      const dbProjects = await db.select().from(projects).orderBy(desc(projects.createdAt));
-      if (dbProjects.length > 0) {
-        return dbProjects.map((p) => ({
-          ...p,
-          domain: p.domain ?? null,
-          description: p.description ?? null,
-          companyContext: p.companyContext ?? null,
-          industry: p.industry ?? null,
-          targetAudience: p.targetAudience ?? null,
-          productsServices: p.productsServices ?? null,
-        }));
-      }
+      const dbProjects = userId
+        ? await db
+            .select()
+            .from(projects)
+            .where(eq(projects.userId, userId))
+            .orderBy(desc(projects.createdAt))
+        : await db.select().from(projects).orderBy(desc(projects.createdAt));
+
+      return dbProjects.map((p) => ({
+        ...p,
+        userId: p.userId ?? null,
+        domain: p.domain ?? null,
+        description: p.description ?? null,
+        companyContext: p.companyContext ?? null,
+        industry: p.industry ?? null,
+        targetAudience: p.targetAudience ?? null,
+        productsServices: p.productsServices ?? null,
+      }));
     } catch (e) {
       console.warn("DB query failed, using dev store", e);
     }
   }
+  if (userId) {
+    return DEV_PROJECTS.filter((p) => p.userId === userId);
+  }
   return [...DEV_PROJECTS];
 }
 
-export async function getProject(id: string): Promise<ProjectWithStats | null> {
-  const all = await getProjects();
+export async function getProject(
+  id: string,
+  userId?: string
+): Promise<ProjectWithStats | null> {
+  const all = await getProjects(userId);
   return all.find((p) => p.id === id) ?? null;
 }
 
 export async function createProject(data: {
+  userId?: string | null;
   name: string;
   domain?: string;
   description?: string;
@@ -237,9 +253,9 @@ export async function createProject(data: {
   productsServices?: string;
   companyContext?: string;
 }): Promise<{ project: ProjectWithStats | null; error?: string }> {
-  const currentProjects = await getProjects();
+  const currentProjects = await getProjects(data.userId || undefined);
 
-  // Strict Server-Side Limit: 20 projects maximum
+  // Strict Server-Side Limit: 20 projects maximum per user
   if (currentProjects.length >= 20) {
     return {
       project: null,
@@ -250,6 +266,7 @@ export async function createProject(data: {
   const cleanDomain = data.domain?.trim() || "example.com";
   const newProj: ProjectWithStats = {
     id: `proj-${Date.now()}`,
+    userId: data.userId ?? null,
     name: data.name.trim(),
     domain: cleanDomain,
     description: data.description?.trim() || null,
@@ -270,6 +287,7 @@ export async function createProject(data: {
       const [inserted] = await db
         .insert(projects)
         .values({
+          userId: newProj.userId,
           name: newProj.name,
           domain: newProj.domain,
           description: newProj.description,
@@ -326,7 +344,7 @@ export async function getArticles(
 ): Promise<ArticleWithContext[]> {
   if (db) {
     try {
-      let query = db.select().from(articles).where(eq(articles.projectId, projectId as any));
+      const query = db.select().from(articles).where(eq(articles.projectId, projectId as any));
       const dbArticles = await query.orderBy(desc(articles.updatedAt));
       if (dbArticles.length > 0) {
         let list = dbArticles.map((a) => ({

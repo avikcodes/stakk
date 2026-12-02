@@ -229,8 +229,13 @@ export function PublishArticleModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-xl rounded-2xl border border-stone-200 bg-white p-6 shadow-xl max-h-[92vh] flex flex-col justify-between overflow-hidden">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Publish Article"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4"
+    >
+      <div className="w-full max-w-xl rounded-2xl border border-stone-200 bg-white p-6 shadow-lg max-h-[92vh] flex flex-col justify-between overflow-hidden">
         {/* 1. MODAL HEADER & STEPPERS */}
         <div className="shrink-0 border-b border-stone-100 pb-3 mb-4">
           <div className="flex items-center justify-between">

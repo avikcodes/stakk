@@ -1,11 +1,28 @@
 @import "tailwindcss";
+@import "@neondatabase/auth-ui/tailwind";
 
 :root {
   --background: #fbfbfa;
   --foreground: #14181f;
   --surface: #ffffff;
-  --muted: #5b6472;
+  --card: #ffffff;
+  --card-foreground: #14181f;
+  --popover: #ffffff;
+  --popover-foreground: #14181f;
+  --primary: #14181f;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f4;
+  --secondary-foreground: #14181f;
+  --muted: #f5f5f4;
+  --muted-foreground: #5b6472;
+  --accent: #f5f5f4;
+  --accent-foreground: #14181f;
+  --destructive: #be123c;
+  --destructive-foreground: #ffffff;
   --border: #e5e5e0;
+  --input: #d6d3d1;
+  --ring: #14181f;
+  --radius: 0.75rem;
 }
 
 @theme inline {

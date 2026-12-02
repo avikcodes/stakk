@@ -2,6 +2,9 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth/client";
+import type { AuthenticatedUser } from "@/lib/auth/server";
 import {
   PenLine,
   Search,
@@ -24,6 +27,8 @@ import {
   Send,
   Volume2,
   Globe,
+  Menu,
+  LogOut,
 } from "lucide-react";
 import type { ProjectWithStats, ArticleWithContext, BrandVoiceData } from "@/lib/db/content-service";
 import { ArticleEditor } from "./ArticleEditor";
@@ -40,17 +45,22 @@ interface ContentWorkspaceProps {
   initialProjects: ProjectWithStats[];
   initialArticles: ArticleWithContext[];
   initialBrandVoice: BrandVoiceData | null;
+  currentUser?: AuthenticatedUser | null;
 }
 
 export function ContentWorkspace({
   initialProjects,
   initialArticles,
   initialBrandVoice,
+  currentUser,
 }: ContentWorkspaceProps) {
+  const router = useRouter();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
   // Navigation & selection state
   const [navSection, setNavSection] = useState<"writing" | "research" | "analytics" | "social" | "integrations">("writing");
   const [projects, setProjects] = useState<ProjectWithStats[]>(initialProjects);
-  const [activeProjectId, setActiveProjectId] = useState<string>(initialProjects[0]?.id || "proj-1");
+  const [activeProjectId, setActiveProjectId] = useState<string>(initialProjects[0]?.id || "");
   const [articles, setArticles] = useState<ArticleWithContext[]>(initialArticles);
   const [statusFilter, setStatusFilter] = useState<"all" | "draft" | "in_review" | "published">("all");
   const [editingArticleId, setEditingArticleId] = useState<string | null>(null);
@@ -83,22 +93,40 @@ export function ContentWorkspace({
   const [isSubmittingProject, setIsSubmittingProject] = useState(false);
 
   const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Active project
   const activeProject = projects.find((p) => p.id === activeProjectId) || projects[0];
 
-  // URL state synchronization on mount: reads ?project=[id]&article=[id]
+  // URL state synchronization on mount: reads ?project=[id]&article=[id]&url=[domain]
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const urlProj = params.get("project");
     const urlArt = params.get("article");
+    const incomingUrl = params.get("url");
 
     if (urlProj && projects.some((p) => p.id === urlProj)) {
       setActiveProjectId(urlProj);
     }
     if (urlArt) {
       setEditingArticleId(urlArt);
+    }
+    if (incomingUrl && incomingUrl.trim()) {
+      const cleaned = incomingUrl.trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+      if (cleaned) {
+        const inferredName = cleaned
+          .replace(/^www\./i, "")
+          .split(".")[0]
+          .replace(/[-_]/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+        setNewProjectDomain(cleaned);
+        setNewProjectName(inferredName || cleaned);
+        setShowNewProjectModal(true);
+        const cleanHref = new URL(window.location.href);
+        cleanHref.searchParams.delete("url");
+        window.history.replaceState(null, "", cleanHref.toString());
+      }
     }
   }, [projects]);
 
@@ -324,9 +352,33 @@ export function ContentWorkspace({
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#fbfbfa] text-[#14181f]">
+    <div className="relative flex h-screen w-full overflow-hidden bg-[#fbfbfa] text-[#14181f]">
+      {/* Mobile Sidebar Backdrop */}
+      {isMobileNavOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-stone-900/40 md:hidden"
+          onClick={() => setIsMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Mobile Nav Floating Toggle (visible on < md across all workspaces) */}
+      <button
+        type="button"
+        onClick={() => setIsMobileNavOpen(true)}
+        aria-label="Open navigation menu"
+        className="fixed bottom-4 left-4 z-30 flex md:hidden items-center gap-1.5 rounded-full border border-stone-300 bg-[#14181f] px-3.5 py-2.5 text-xs font-mono text-white shadow-lg"
+      >
+        <Menu className="h-4 w-4" />
+        <span>Menu</span>
+      </button>
+
       {/* 1. LEFT SIDEBAR NAVIGATION */}
-      <aside className="w-64 shrink-0 border-r border-stone-200/80 bg-white/95 flex flex-col justify-between">
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 shrink-0 border-r border-stone-200/80 bg-white flex flex-col justify-between transition-transform duration-200 md:static md:translate-x-0 ${
+          isMobileNavOpen ? "translate-x-0 shadow-xl" : "-translate-x-full"
+        }`}
+      >
         <div>
           {/* Brand Wordmark & Plan Indicator */}
           <div className="p-5 border-b border-stone-100 flex items-center justify-between">
@@ -339,13 +391,24 @@ export function ContentWorkspace({
                 $129/mo
               </span>
             </Link>
+            <button
+              type="button"
+              onClick={() => setIsMobileNavOpen(false)}
+              aria-label="Close navigation menu"
+              className="md:hidden rounded-lg p-1 text-stone-400 hover:text-stone-700"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
           {/* Core Feature Nav Items */}
           <nav className="p-3 space-y-1">
             <button
               type="button"
-              onClick={() => setNavSection("writing")}
+              onClick={() => {
+                setNavSection("writing");
+                setIsMobileNavOpen(false);
+              }}
               className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-mono transition-colors ${
                 navSection === "writing"
                   ? "bg-stone-900 text-white font-medium"
@@ -363,7 +426,10 @@ export function ContentWorkspace({
 
             <button
               type="button"
-              onClick={() => setNavSection("research")}
+              onClick={() => {
+                setNavSection("research");
+                setIsMobileNavOpen(false);
+              }}
               className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-mono transition-colors ${
                 navSection === "research"
                   ? "bg-stone-900 text-white font-medium"
@@ -379,7 +445,10 @@ export function ContentWorkspace({
 
             <button
               type="button"
-              onClick={() => setNavSection("analytics")}
+              onClick={() => {
+                setNavSection("analytics");
+                setIsMobileNavOpen(false);
+              }}
               className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-mono transition-colors ${
                 navSection === "analytics"
                   ? "bg-stone-900 text-white font-medium"
@@ -395,7 +464,10 @@ export function ContentWorkspace({
 
             <button
               type="button"
-              onClick={() => setNavSection("social")}
+              onClick={() => {
+                setNavSection("social");
+                setIsMobileNavOpen(false);
+              }}
               className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-mono transition-colors ${
                 navSection === "social"
                   ? "bg-stone-900 text-white font-medium"
@@ -411,7 +483,10 @@ export function ContentWorkspace({
 
             <button
               type="button"
-              onClick={() => setNavSection("integrations")}
+              onClick={() => {
+                setNavSection("integrations");
+                setIsMobileNavOpen(false);
+              }}
               className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-mono transition-colors ${
                 navSection === "integrations"
                   ? "bg-stone-900 text-white font-medium"
@@ -478,6 +553,42 @@ export function ContentWorkspace({
             </div>
           </div>
 
+          {/* Authenticated User & Sign Out */}
+          {currentUser && (
+            <div className="rounded-xl border border-stone-200/80 bg-white px-3 py-2.5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="truncate text-xs font-medium text-stone-900">
+                  {currentUser.name || currentUser.email.split("@")[0]}
+                </div>
+                <div className="truncate font-mono text-[10px] text-stone-400">
+                  {currentUser.email}
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={isSigningOut}
+                onClick={async () => {
+                  setIsSigningOut(true);
+                  try {
+                    await authClient.signOut();
+                  } finally {
+                    router.push("/auth/sign-in");
+                    router.refresh();
+                  }
+                }}
+                title="Sign out"
+                aria-label="Sign out"
+                className="shrink-0 rounded-lg border border-stone-200 bg-stone-50 p-1.5 text-stone-600 hover:bg-stone-100 hover:text-stone-900 disabled:opacity-50 transition-colors"
+              >
+                {isSigningOut ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <LogOut className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </div>
+          )}
+
           <p className="text-[10px] font-mono text-stone-400 text-center">
             Single Flat Plan · All Features
           </p>
@@ -532,7 +643,7 @@ export function ContentWorkspace({
         ) : (
           <>
             {/* Top Bar with Project Selector */}
-            <header className="h-16 shrink-0 border-b border-stone-200/80 bg-white/90 px-6 flex items-center justify-between backdrop-blur-sm">
+            <header className="h-16 shrink-0 border-b border-stone-200/80 bg-white px-4 sm:px-6 flex items-center justify-between gap-2">
           {/* Project Dropdown & Brand Context */}
           <div className="flex items-center gap-2.5">
             <div className="relative">
@@ -634,21 +745,23 @@ export function ContentWorkspace({
             <button
               type="button"
               onClick={() => setShowGenerationWorkflow(true)}
-              disabled={activeProject && activeProject.articlesThisMonth >= activeProject.monthlyArticleLimit}
-              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-stone-900 via-stone-800 to-stone-900 px-3.5 py-2 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50 transition-opacity shadow-xs"
+              disabled={!activeProject || activeProject.articlesThisMonth >= activeProject.monthlyArticleLimit}
+              className="flex items-center gap-1.5 rounded-xl bg-[#14181f] px-3.5 py-2 text-xs font-medium text-white hover:bg-stone-800 disabled:opacity-50 transition-colors"
               title={
-                activeProject && activeProject.articlesThisMonth >= activeProject.monthlyArticleLimit
+                !activeProject
+                  ? "Create a project first"
+                  : activeProject.articlesThisMonth >= activeProject.monthlyArticleLimit
                   ? "Monthly limit of 250 articles reached"
                   : "Generate article using multi-stage research workflow"
               }
             >
-              <Sparkles className="h-3.5 w-3.5 text-stone-300" />
+              <PenLine className="h-3.5 w-3.5 text-stone-300" />
               <span>Generate Article</span>
             </button>
             <button
               type="button"
               onClick={() => setShowNewArticleModal(true)}
-              disabled={activeProject && activeProject.articlesThisMonth >= activeProject.monthlyArticleLimit}
+              disabled={!activeProject || activeProject.articlesThisMonth >= activeProject.monthlyArticleLimit}
               className="hidden sm:flex items-center gap-1 rounded-xl border border-stone-200 bg-stone-50/80 px-3 py-2 text-xs font-mono text-stone-700 hover:bg-stone-100 disabled:opacity-50 transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
@@ -659,7 +772,29 @@ export function ContentWorkspace({
 
         {/* Content View */}
         <main className="flex-1 overflow-y-auto p-6 sm:p-8 lg:p-10">
-          {navSection === "writing" ? (
+          {!activeProject ? (
+            <div className="mx-auto max-w-lg py-16 text-center">
+              <div className="rounded-2xl border border-stone-200 bg-white p-10 shadow-2xs">
+                <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700">
+                  <FolderKanban className="h-5 w-5" />
+                </div>
+                <h1 className="font-serif text-2xl font-normal text-[#14181f]">
+                  No projects yet
+                </h1>
+                <p className="mt-2 text-sm leading-relaxed text-stone-600 font-light">
+                  Create your first project to connect your website, calibrate brand voice, run research, and draft articles.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowNewProjectModal(true)}
+                  className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#14181f] px-5 py-2.5 text-xs font-medium text-white hover:bg-stone-800 transition-colors"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Create project</span>
+                </button>
+              </div>
+            </div>
+          ) : navSection === "writing" ? (
             <div className="mx-auto max-w-5xl">
               {/* Content Header & Tabs */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-stone-200/80 pb-6 mb-8">
@@ -668,12 +803,12 @@ export function ContentWorkspace({
                     Articles
                   </h1>
                   <p className="mt-1 text-xs font-mono text-stone-500">
-                    Draft, research, and edit articles for {activeProject?.name}.
+                    Draft, research, and edit articles for {activeProject.name}.
                   </p>
                 </div>
 
                 {/* Status Tabs */}
-                <div className="flex items-center rounded-xl border border-stone-200 bg-white p-1 text-xs font-mono shadow-2xs">
+                <div className="flex items-center overflow-x-auto max-w-full rounded-xl border border-stone-200 bg-white p-1 text-xs font-mono shadow-2xs">
                   <button
                     type="button"
                     onClick={() => setStatusFilter("all")}
@@ -778,8 +913,8 @@ export function ContentWorkspace({
                 </div>
               ) : (
                 /* Articles Table with Workflow Progress and Status */
-                <div className="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-2xs">
-                  <table className="w-full text-left text-xs">
+                <div className="overflow-x-auto rounded-2xl border border-stone-200/90 bg-white shadow-2xs">
+                  <table className="w-full min-w-[640px] text-left text-xs">
                     <thead>
                       <tr className="border-b border-stone-100 bg-stone-50/70 text-stone-500 font-mono text-[11px] uppercase tracking-wider">
                         <th className="py-3.5 px-6">Title</th>
@@ -893,7 +1028,7 @@ export function ContentWorkspace({
                     : "Publishing & Export Integrations"}
                 </h2>
                 <p className="mt-3 text-xs text-stone-600 max-w-md mx-auto leading-relaxed">
-                  Feature 1 focuses strictly on the approved Content Foundation (250 articles/month, 20 projects, articles, drafts, editor, brand voice).
+                  Select a project from the sidebar or top header to open this workspace.
                 </p>
                 <button
                   type="button"
@@ -912,7 +1047,7 @@ export function ContentWorkspace({
 
       {/* 3. NEW ARTICLE MODAL */}
       {showNewArticleModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4">
           <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
               <h3 className="font-serif text-lg font-medium text-[#14181f]">
@@ -998,7 +1133,7 @@ export function ContentWorkspace({
 
       {/* 4. NEW PROJECT MODAL WITH FIRECRAWL WEBSITE EXTRACTION */}
       {showNewProjectModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4">
           <div className="w-full max-w-xl rounded-2xl border border-stone-200 bg-white p-6 shadow-xl max-h-[92vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
               <div>

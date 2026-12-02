@@ -1,23 +1,24 @@
 import { NextResponse } from "next/server";
 import { getProjectBrandVoice, saveProjectBrandVoice } from "@/lib/db/brand-voice-service";
+import { requireProjectAccess } from "@/lib/auth/authorize";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const projectId = searchParams.get("projectId");
-  if (!projectId) {
-    return NextResponse.json({ error: "projectId is required" }, { status: 400 });
-  }
-  const brandVoice = await getProjectBrandVoice(projectId);
+  const access = await requireProjectAccess(projectId);
+  if (access.response) return access.response;
+
+  const brandVoice = await getProjectBrandVoice(access.project.id);
   return NextResponse.json({ brandVoice });
 }
 
 export async function PATCH(req: Request) {
   try {
     const body = await req.json();
-    if (!body.projectId) {
-      return NextResponse.json({ error: "projectId is required" }, { status: 400 });
-    }
-    const updated = await saveProjectBrandVoice(body.projectId, body);
+    const access = await requireProjectAccess(body.projectId);
+    if (access.response) return access.response;
+
+    const updated = await saveProjectBrandVoice(access.project.id, body);
     return NextResponse.json({ brandVoice: updated });
   } catch (error: any) {
     console.error("PATCH /api/brand-voice error:", error);

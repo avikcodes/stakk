@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getProject, getBrandVoice, createArticle, updateArticle } from "@/lib/db/content-service";
 import { executeWorkflowStage, WorkflowStageKey } from "@/lib/ai/workflow-pipeline";
+import { requireProjectAccess } from "@/lib/auth/authorize";
 
 export async function POST(req: Request) {
   try {
@@ -23,11 +24,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // 1. Fetch project and brand voice context
-    const project = await getProject(projectId);
-    if (!project) {
-      return NextResponse.json({ error: "Project not found" }, { status: 404 });
-    }
+    // 1. Verify authentication & project ownership
+    const access = await requireProjectAccess(projectId);
+    if (access.response) return access.response;
+    const project = access.project;
 
     // Strict Server-Side Limit: 250 articles per month
     if (!articleId && project.articlesThisMonth >= project.monthlyArticleLimit) {

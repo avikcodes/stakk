@@ -404,7 +404,7 @@ export function IntegrationsWorkspace({
   return (
     <div className="flex flex-col h-full overflow-hidden bg-[#fbfbfa]">
       {/* 1. TOP HEADER */}
-      <header className="h-16 shrink-0 border-b border-stone-200/80 bg-white/95 px-6 flex items-center justify-between backdrop-blur-xs">
+      <header className="h-16 shrink-0 border-b border-stone-200/80 bg-white px-4 sm:px-6 flex items-center justify-between gap-2">
         <div className="flex items-center gap-4">
           {/* Project Selection Dropdown */}
           <div className="relative">
@@ -1005,7 +1005,7 @@ export function IntegrationsWorkspace({
 
       {/* 3. CONNECT / CONFIGURE MODAL */}
       {activeModalType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4">
           <div className="w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-stone-100 pb-3 mb-4">
@@ -1180,7 +1180,7 @@ export function IntegrationsWorkspace({
 
       {/* 4. ARTICLE PICKER MODAL (When multiple articles exist) */}
       {showArticlePickerForType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4">
           <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-stone-100 pb-3">
               <div className="flex items-center gap-2">
@@ -1269,7 +1269,7 @@ export function IntegrationsWorkspace({
 
       {/* 6. DISCONNECT CONFIRMATION MODAL */}
       {confirmDisconnectType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-xs">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/45 p-4">
           <div className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-6 shadow-xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <AlertCircle className="h-6 w-6 shrink-0" />

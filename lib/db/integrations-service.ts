@@ -337,31 +337,8 @@ export interface SanitizedIntegration {
   updatedAt: Date | string;
 }
 
-// In-Memory Dev Storage (Resilient Fallback)
-const DEV_INTEGRATIONS: Map<string, PublishingIntegration> = new Map([
-  [
-    "proj-1:github",
-    {
-      id: "int-github-default",
-      projectId: "proj-1",
-      integrationType: "github",
-      connectionStatus: "connected",
-      configuration: JSON.stringify({
-        repo: "stak-hq/engineering-docs",
-        branch: "main",
-        contentPath: "content/articles",
-      }),
-      encryptedCredentials: encryptSecret(
-        JSON.stringify({
-          personalAccessToken: "ghp_secureMockDeveloperToken1234567890",
-        })
-      ),
-      lastSyncAt: new Date("2026-11-12T18:00:00Z"),
-      createdAt: new Date("2026-11-10T12:00:00Z"),
-      updatedAt: new Date("2026-11-12T18:00:00Z"),
-    },
-  ],
-]);
+// In-Memory Dev Storage (Resilient Fallback — starts empty so no integration appears falsely connected)
+const DEV_INTEGRATIONS: Map<string, PublishingIntegration> = new Map();
 
 function buildSanitizedIntegration(
   record: PublishingIntegration | null,
@@ -656,25 +633,8 @@ export async function getIntegrationWithCredentials(
   }
 }
 
-// In-Memory Dev Storage for Publication History
-const DEV_PUBLICATIONS: ArticlePublication[] = [
-  {
-    id: "pub-seed-1",
-    articleId: "art-1",
-    projectId: "proj-1",
-    integrationType: "github",
-    status: "success",
-    publishedUrl: "https://github.com/stak-hq/engineering-docs/blob/main/content/articles/how-we-built-stak-markdown-first-alternative-to-gehirn.md",
-    remoteId: "c8e23f98a2b",
-    publishingOptions: JSON.stringify({
-      targetBranch: "main",
-      commitMessage: 'feat(content): publish "How We Built Stak" via Stak',
-      contentPath: "content/articles",
-    }),
-    errorMessage: null,
-    publishedAt: new Date("2026-11-12T18:00:00Z"),
-  },
-];
+// In-Memory Dev Storage for Publication History (starts empty — no fabricated publications)
+const DEV_PUBLICATIONS: ArticlePublication[] = [];
 
 /**
  * Records a publication attempt (success or failure) in Neon / memory store.

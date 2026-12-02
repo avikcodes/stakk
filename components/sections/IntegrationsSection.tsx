@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText, Globe, Layers, Sparkles } from "lucide-react";
+import { Globe, Layers } from "lucide-react";
 
 function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -12,60 +12,60 @@ function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
 export function IntegrationsSection() {
   const integrations = [
     {
-      name: "Markdown & HTML Export",
-      description: "Clean, portable markdown with frontmatter and rich HTML. Available now.",
-      status: "Available",
-      statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200/60",
-      icon: FileText,
-    },
-    {
       name: "GitHub",
-      description: "Commit markdown directly to repository content branches.",
-      status: "Planned",
-      statusColor: "text-stone-600 bg-stone-100 border-stone-200",
+      description: "Commit research-grounded markdown directly to repository content branches.",
+      status: "Supported",
+      statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200/60",
       icon: GithubIcon,
     },
     {
       name: "WordPress",
-      description: "REST API drafts, custom post types, and taxonomy mapping.",
-      status: "Planned",
-      statusColor: "text-stone-600 bg-stone-100 border-stone-200",
+      description: "Publish drafts and posts via WordPress Application Password REST API.",
+      status: "Supported",
+      statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200/60",
       icon: Globe,
     },
     {
       name: "Webflow",
-      description: "Push structured CMS drafts directly into Webflow collections.",
-      status: "Planned",
-      statusColor: "text-stone-600 bg-stone-100 border-stone-200",
+      description: "Push structured CMS items directly into Webflow collections.",
+      status: "Supported",
+      statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200/60",
       icon: Layers,
     },
     {
       name: "Ghost",
-      description: "Admin API drafts and updates converted to Lexical format.",
-      status: "Planned",
-      statusColor: "text-stone-600 bg-stone-100 border-stone-200",
+      description: "Publish posts directly through the Ghost Admin API.",
+      status: "Supported",
+      statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200/60",
       icon: Globe,
     },
     {
       name: "Contentful",
-      description: "Direct content synchronization for enterprise headless CMS setups.",
-      status: "Planned",
-      statusColor: "text-stone-600 bg-stone-100 border-stone-200",
+      description: "Direct content synchronization for headless Contentful spaces.",
+      status: "Supported",
+      statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200/60",
       icon: Layers,
     },
     {
       name: "Sanity",
-      description: "GROQ-friendly portable text mapping into your Sanity datasets.",
-      status: "Planned",
-      statusColor: "text-stone-600 bg-stone-100 border-stone-200",
+      description: "Create and publish structured documents into Sanity datasets.",
+      status: "Supported",
+      statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200/60",
       icon: Layers,
     },
     {
-      name: "Strapi v5",
-      description: "Collection field mapping and one-click draft synchronization.",
-      status: "Planned",
-      statusColor: "text-stone-600 bg-stone-100 border-stone-200",
+      name: "Strapi",
+      description: "Collection entry publishing via the Strapi REST Content API.",
+      status: "Supported",
+      statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200/60",
       icon: Layers,
+    },
+    {
+      name: "Contao",
+      description: "Publish news and article entries directly to Contao CMS archives.",
+      status: "Supported",
+      statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200/60",
+      icon: Globe,
     },
   ];
 
@@ -86,12 +86,11 @@ export function IntegrationsSection() {
           Publish where your content already lives.
         </h2>
         <p className="mt-4 max-w-[560px] text-[14px] sm:text-[15px] leading-[1.7] text-stone-600 font-light">
-          Stak outputs production-ready markdown today, while native CMS publishing connectors are being rolled out according to our roadmap.
+          Connect any of the eight supported publishing destinations directly from your Stak workspace with encrypted server-side credentials.
         </p>
 
-        {/* 2-column integration grid matching Gehirn */}
         <ul className="mt-10 overflow-hidden rounded-2xl border border-stone-200/90 bg-white/95 sm:grid sm:grid-cols-2 shadow-2xs">
-          {integrations.map((item, idx) => {
+          {integrations.map((item) => {
             const Icon = item.icon;
             return (
               <li

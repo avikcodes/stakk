@@ -194,7 +194,7 @@ export async function getTrackedPrompts(projectId: string): Promise<TrackedPromp
   }
 
   // Memory fallback
-  const prompts = DEV_TRACKED_PROMPTS.filter((p) => p.projectId === projectId || projectId === "proj-1");
+  const prompts = DEV_TRACKED_PROMPTS.filter((p) => p.projectId === projectId);
   return prompts
     .map((p) => {
       const runs = DEV_TRACKING_RUNS.filter((r) => r.promptId === p.id).sort(
